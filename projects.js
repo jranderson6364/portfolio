@@ -53,39 +53,41 @@ window.PORTFOLIO = {
     {
       id: "skyrunners-tilt-pod", area: "skyrunners", layout: "deep",
       title: "A motor pod that tilts from hover to cruise",
-      tile: { src: "media/sky-pod-hover.jpg", alt: "CAD render of the tilt pod with its motor pointing up", text: "Tilt mechanism for an aircraft that takes off vertically, then flies like a plane.", contain: true },
-      opener: { poses: [{ name: "Hover", src: "media/sky-tilt-hover.jpg", alt: "CAD render of the tilt pod with its motor pointing up" }, { name: "Cruise", src: "media/sky-tilt-cruise.jpg", alt: "The same pod with its motor tilted forward" }], caption: "CAD render, propeller hidden." },
+      tile: { src: "media/sky-direct-hover.jpg", alt: "CAD render of the tilt pod with its motor pointing up", text: "Tilt mechanism for an aircraft that takes off vertically, then flies like a plane.", contain: true },
+      opener: { poses: [{ name: "Hover", src: "media/sky-direct-hover.jpg", alt: "CAD render of the tilt pod with its motor pointing up" }, { name: "Cruise", src: "media/sky-direct-cruise.jpg", alt: "The same pod with its motor tilted forward" }], caption: "CAD render, propeller hidden." },
       status: "Design in progress. Nothing built, tested or flown yet",
       dates: "Tilt mechanism, Dec 2026 to now",
       problem: "The team is designing an aircraft that lifts off like a multirotor and cruises like a plane. To switch, its two front motors must rotate about 90° in flight. The pod that does this has to resist the force of a large spinning propeller, stay slim, and add as little weight as possible.",
       role: [
         "The tilt mechanism is my part of the aircraft, shared with two teammates. This pod is my proposal for it.",
-        "Compared seven ways to drive the tilt, then chose a servo with 2:1 gears inside a slim shell.",
+        "Compared seven ways to drive the tilt, then designed a geared version. When the propeller got smaller, I redesigned it so one servo turns the motor directly, with no gears.",
         "Took it to detailed CAD, a load analysis, and a mount that lets the pod come off the wing."
       ],
-      roleNote: "The team has not adopted this design; propeller size and the first build's layout are still open.",
+      roleNote: "The team has not adopted this design; the aircraft's layout and motor are still open.",
       facts: [
-        { value: "-5° to +90°", label: "tilt range, with hard stops just past each end (CAD)" },
-        { value: "382 g", label: "per pod, down from 473 g for my first version (calculated)" },
-        { value: "37 cm²", label: "front area in cruise, down from 99 cm² (calculated)" }
+        { value: "-8° to +90°", label: "tilt range, with hard stops just past each end (CAD)" },
+        { value: "288 g", label: "per pod, down from 382 g for the geared version (calculated)" },
+        { value: "34 cm²", label: "front area in cruise, down from 99 cm² for my first version (calculated)" }
       ],
       media: [
-        { src: "media/sky-exploded.jpg", alt: "Exploded view of the tilt pod with labelled parts", caption: "Exploded view: servo, gears, hinge, frame and shell." },
-        { src: "media/sky-stress.jpg", alt: "Stress map of the pod's frame", caption: "Simulated stress in the frame, all peak flight loads together at 1.5x." },
-        { src: "media/sky-on-wing.jpg", wide: true, alt: "Tilt pod on its boom under a section of wing", caption: "Pod and boom on the removable wing mount. The wing is a stand-in shape." }
+        { src: "media/sky-direct-exploded.jpg", alt: "Exploded view of the tilt pod with labelled parts", caption: "Exploded view: the servo turns the motor directly through a hub." },
+        { src: "media/sky-direct-stress.jpg", alt: "Stress map of the pod's frame and tilting arms", caption: "Simulated stress, worst of 48 flight load cases at every point, at 1.5x load." },
+        { src: "media/sky-on-wing.jpg", wide: true, alt: "Earlier geared tilt pod on its boom under a section of wing", caption: "The earlier geared pod on its removable wing mount. The wing is a stand-in shape." }
       ],
       pointsTitle: "What the numbers say so far",
       points: [
-        { title: "Holds on paper", text: "The metal frame and yoke carry the calculated loads. The frame plates have 1.7x margin before they bend, on top of a 1.5x load factor." },
-        { title: "Tight", text: "The geared servo clears the worst-case tilt torque by only 1.03x at stall, or 1.13x if the aircraft's roll rate is limited." },
-        { title: "Not proven", text: "The large gear's teeth and the 3D-printed wing mounts fall short in some calculated cases, and vibration near the propeller's spin speed is an open risk. Bench tests decide before any flight." }
+        { title: "Holds on paper", text: "The metal plates have 3.8x margin before they bend, on top of a 1.5x load factor. The 3D-printed boom socket has 1.6x." },
+        { title: "Tight", text: "By its maker's figures, the servo has 1.8x the peak torque it needs if the aircraft's roll rate and motor speed are limited. For holding against a steady wind it has only 1.17x, so the servo gets tested first, on its own." },
+        { title: "Not proven", text: "The glued wing mounts fall short in a calculated hard landing, a servo stalled against a hard stop would overload a hinge bearing, and vibration near hover speed is an open risk. Bench tests decide before any flight." }
       ],
       links: [],
       milestones: [
+        { date: "2026-12-27", text: "Drew a simpler bench prototype from laser-cut, hand-drilled and 3D-printed parts." },
+        { date: "2026-12-26", text: "Settled on the direct-drive pod and strengthened its plates after a stress check. Still on paper." },
         { date: "2026-12-23", text: "Detailed CAD, finite element load analysis and a second wing mount finished on paper." },
         { date: "2026-12-20", text: "First concept and servo torque calculation." }
       ],
-      next: "Build a prototype early in the first quarter of 2027."
+      next: "Test the servo on its own, then build a bench prototype early in the first quarter of 2027."
     },
 
     {
