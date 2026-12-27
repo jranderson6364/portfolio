@@ -14,6 +14,7 @@ await Promise.all([["desktop", 1280, 800, "light"], ["phone", 375, 812, "light"]
   await page.goto(url);
   const r = await page.evaluate(async () => {
     document.querySelectorAll("img").forEach(i => (i.loading = "eager"));
+    document.querySelectorAll("details").forEach(d => (d.open = true)); // measure with everything unfolded
     await Promise.all([...document.images].map(i => i.complete || new Promise(d => (i.onload = i.onerror = d))));
     await document.fonts.ready;
     const vids = await Promise.all([...document.querySelectorAll("video")].map(v => new Promise(d => { v.onloadeddata = () => d(true); v.onerror = () => d(false); setTimeout(() => d(false), 8000); v.preload = "auto"; v.load(); })));

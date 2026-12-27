@@ -23,6 +23,8 @@ Nothing runs in the background. An agent working in a project does this when tha
 | `penquire` | Other projects, in progress | `../penquire` |
 | `sage`, `pokemon-tcg-agent` | Other projects | finished, no pointer |
 
+The FRC deep dives and code excerpts are the `frc-writeup` template in `index.html` (the entry's `writeup` field points to it). The old `frc-2026-portfolio` page only redirects here; keep that repo and its Pages site on, because the link is on resumes.
+
 An in-progress `row` can become a `card` once it has a real picture and a result. Ask Jason first; copy the fields of an existing card.
 
 ## Rules

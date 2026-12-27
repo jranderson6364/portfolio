@@ -15,26 +15,33 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav aria-label="Sections"><div class="wrap" id="nav"></div></nav>
+<nav class="top" aria-label="Sections"><div class="wrap" id="nav"><a class="me" href="#">jason reyes anderson</a></div></nav>
 <header class="hero">
   <div class="wrap">
+    <p class="eyebrow">robots · aircraft · software</p>
     <h1>Jason Reyes Anderson</h1>
-    <div class="intro">
-      <p class="lede">I write software for robots, and I'm designing a tilt mechanism for Stanford's student UAV team. I'm a freshman planning to major in Electrical Engineering, looking for a Summer 2027 engineering internship.</p>
-      <ul class="links">
-        <li><a class="main" href="mailto:jander63@stanford.edu">Email me</a></li>
-        <li><a href="https://www.linkedin.com/in/jander6364/">LinkedIn</a></li>
-        <li><a href="https://github.com/jranderson6364">GitHub</a></li>
-      </ul>
-    </div>
+    <p class="lede">I write software for robots, and I'm designing a tilt mechanism for Stanford's student UAV team.</p>
+    <dl class="kv">
+      <dt>who</dt><dd>Stanford freshman, Electrical Engineering (intended)</dd>
+      <dt>now</dt><dd>Skyrunners UAV team, tilt mechanism · DroneHacks organizer</dd>
+      <dt>before</dt><dd>FRC 5531 Software Lead, Sept. 2023 – May 2026</dd>
+      <dt>results</dt><dd>Autonomous Award (team, Troy #2) · alliance captain at both 2026 events</dd>
+      <dt>seeking</dt><dd>Summer 2027 engineering internship</dd>
+    </dl>
+    <ul class="cta">
+      <li><a class="primary" href="mailto:jander63@stanford.edu">email</a></li>
+      <li><a href="https://www.linkedin.com/in/jander6364/">linkedin</a></li>
+      <li><a href="https://github.com/jranderson6364">github</a></li>
+    </ul>
   </div>
-  <div class="tiles" id="tiles"></div>
 </header>
-<main id="main">
-  <noscript><p class="wrap">This page needs JavaScript. The robot write-up works without it: <a href="https://jranderson6364.github.io/frc-2026-portfolio/">FRC 5531, 2026</a>.</p></noscript>
+<main id="main" class="wrap">
+  <noscript><p>The projects below need JavaScript to load. My email, LinkedIn and GitHub are above.</p></noscript>
 </main>
 <footer><div class="wrap">
   <p><a href="mailto:jander63@stanford.edu">jander63@stanford.edu</a></p>
@@ -58,8 +65,8 @@
 <template id="deadzone">
   <svg viewBox="30 0 310 270" role="img" aria-label="Top view of the turret: 311 degrees reachable, 49 degree dead zone">
     <path d="M150,150 L253.4,112.4 A110,110 0 0,1 246.3,203.2 Z" fill="var(--area)" fill-opacity=".15" stroke="var(--area)" stroke-width="1.5"/>
-    <path d="M246.3,203.2 A110,110 0 1,1 253.4,112.4" fill="none" stroke="var(--line2)" stroke-width="9"/>
-    <rect x="122" y="122" width="56" height="56" rx="4" fill="var(--bg)" stroke="var(--muted)" stroke-width="2"/>
+    <path d="M246.3,203.2 A110,110 0 1,1 253.4,112.4" fill="none" stroke="var(--line-strong)" stroke-width="9"/>
+    <rect x="122" y="122" width="56" height="56" rx="4" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/>
     <path d="M150,129 L158,143 L142,143 Z" fill="var(--muted)"/>
     <text x="150" y="168" font-size="12" text-anchor="middle" fill="var(--muted)">front</text>
     <text x="150" y="24" font-size="15" font-weight="600" text-anchor="middle" fill="var(--ink)">311° reachable</text>
@@ -67,7 +74,240 @@
     <text x="264" y="172" font-size="12" fill="var(--muted)">can't reach</text>
   </svg>
 </template>
+<template id="frc-writeup">
+<div class="writeup">
+<h4>Engineering deep dives</h4>
+<p class="sub">Open any of these for how it worked, what went wrong, and the code.</p>
+<details class="dive" id="frc-moving">
+<summary><span class="tag">Controls · Kinematics</span><b>Shooting while driving</b><span class="one">The code predicts where the turret will be when the ball lands, aims from there, and corrects speed and hood angle for the robot's motion.</span></summary>
+<div class="in">
+<p>A ball leaves the robot carrying the robot's velocity, so a turret pointed straight at the goal misses whenever the robot is moving. Each loop (100 Hz), the shooter code computes the turret angle, hood angle and flywheel speed with three corrections:</p>
+    <ul class="tight">
+      <li><b>Lead:</b> predict where the turret pivot will be when the ball arrives (flight time ≈ 0.26 s per meter of distance) and aim from that future position.</li>
+      <li><b>Rotation lag:</b> while the robot spins, the turret's position loop trails the target, so the aim is offset against the driver's commanded rotation rate.</li>
+      <li><b>Radial speed:</b> driving toward the goal adds launch speed, so flywheel speed drops 400 RPM and the hood angle drops 0.4° for each m/s of approach (and rises when driving away).</li>
+    </ul>
+    <p>The lead and radial corrections switch on above 0.3 m/s so sensor noise doesn't disturb stationary shots. The base hood angle and RPM come from quadratic fits of hand-tuned test shots against distance (Apache Commons Math), with R² published on the dashboard as a check on the tuning data.</p>
+    <p><b>What I got wrong first:</b> my first version folded the robot's motion into an "effective distance" fed to the shooting model. It double-counted with the lead correction and depended on the curve's local slope, so I replaced it with the direct RPM correction below.</p>
+    <details><summary>Show the code</summary>
+<pre><code class="language-java">// Time-of-flight lead: aim from where the turret pivot will be when the ball arrives.
+double flightTime = distance * Constants.Shooting.FLIGHT_TIME_PER_METER;
+var chassis = drivetrain.getFieldVelocity();
+double robotSpeed = Math.hypot(chassis.vxMetersPerSecond, chassis.vyMetersPerSecond);
+if (robotSpeed &gt;= Constants.Shooting.VELOCITY_DEAD_BAND_MPS) {
+    predDx = chassis.vxMetersPerSecond * flightTime;
+    predDy = chassis.vyMetersPerSecond * flightTime;
+}
+Translation2d futureOrigin = shootOrigin.plus(new Translation2d(predDx, predDy));
+Translation2d robotRelative = target.minus(futureOrigin)
+        .rotateBy(robotPose.getRotation().unaryMinus());
+double angleDeg = -Math.toDegrees(Math.atan2(robotRelative.getY(), robotRelative.getX()));
+
+// Rotation-lag compensation: if rotating CW, aim slightly CCW.
+angleDeg -= rotationRateSupplier.get() * Constants.Shooting.ROTATION_LAG_COMPENSATION_DEG_PER_RADPS;
+angleDeg = resolveDeadzone(angleDeg);
+
+// Radial velocity: the ball inherits the robot's speed along the robot-to-target axis.
+// A direct RPM delta replaced an effective-distance trick that double-counted
+// with the lead above and was sensitive to the polynomial's local slope.
+if (robotSpeed &gt;= Constants.Shooting.VELOCITY_DEAD_BAND_MPS) {
+    double ux = (target.getX() - shootOrigin.getX()) / distance;
+    double uy = (target.getY() - shootOrigin.getY()) / distance;
+    double vRadial = chassis.vxMetersPerSecond * ux + chassis.vyMetersPerSecond * uy;
+    rpmDelta = vRadial * Constants.Shooting.RPM_PER_MPS_RADIAL;
+}</code></pre>
+    <p class="src">ShooterSubsystem.java · aiming loop · null checks, try/catch and the suppress-lead flag removed for length</p>
+    </details>
+</div>
+</details>
+<details class="dive" id="frc-deadzone">
+<summary><span class="tag">Controls</span><b>Turning a turret dead zone into a drivetrain problem</b><span class="one">The turret could not reach a 49° arc, so the drivetrain turns the robot to bring the goal back in range.</span></summary>
+<div class="in">
+<p>Cable routing limited the turret to 311° of travel, leaving a <b>48.9° arc it physically cannot reach</b>. When the goal fell inside that arc, a plain clamp would have parked the turret at its hard stop, pointing at nothing.</p>
+        <p>Instead, the code splits the job between two mechanisms. The turret holds 10° short of its limit, and the remaining error becomes an extra rotation command for the drivetrain, scaled by how deep the target is into the dead zone (up to 2 rad/s). A 1° hysteresis band stops it chattering at the boundary, and a gentler early nudge starts turning the robot before the turret reaches the margin so the handoff is smooth.</p>
+        <p class="result"><b>Result:</b> the driver keeps driving; the robot is nudged back toward the turret's range instead of the turret parking at a hard stop.</p>
+        <p><b>A known bug in this code:</b> the code is supposed to clamp toward whichever limit is closer, but it measures distance to the −241.1° limit without wrapping the angle by 360°. Every dead-zone target therefore looks closer to the +70° edge, so the robot always turns the same way, even when the other way is shorter. It turns the long way round, and near the edge the nudge fades out, so the driver may have to finish the turn. A unit test on a few angles near each edge would have caught it.</p>
+      
+    <details><summary>Show the code</summary>
+<pre><code class="language-java">private double resolveDeadzone(double rawDeg) {
+    double normalizedDeg = normalizeToTurretRange(rawDeg);
+    if (!isInDeadzone(normalizedDeg)) {
+        driveRotationNudgeRadPerS = nudgeEnabled ? computeApproachNudge(normalizedDeg) : 0.0;
+        return normalizedDeg;
+    }
+    // Use the raw angle so we measure true penetration depth, not a clamped zero.
+    double distToMaxEdge = Math.abs(rawDeg - Constants.Turret.MAX_ANGLE_DEG);
+    double distToMinEdge = Math.abs(rawDeg - Constants.Turret.MIN_ANGLE_DEG); // bug: needs a 360° wrap
+
+    double clampedAngle, nudgeSign;
+    if (distToMaxEdge &lt;= distToMinEdge) {
+        clampedAngle = EXPANDED_DZ_MAX;  // 10° inside the +70° edge, rotate robot CW
+        nudgeSign = -1.0;
+    } else {
+        clampedAngle = EXPANDED_DZ_MIN;  // 10° inside the -241.1° edge, rotate robot CCW
+        nudgeSign = 1.0;
+    }
+    if (nudgeEnabled) {
+        // Scale by penetration depth (0 at edge, 1 at center) for a smooth ramp.
+        double halfWidth = (DEADZONE_MAX_DEG - DEADZONE_MIN_DEG) / 2.0;
+        double penetration = Math.min(distToMaxEdge, distToMinEdge) / halfWidth;
+        driveRotationNudgeRadPerS = nudgeSign * Math.min(
+                penetration * Constants.DeadzoneNudge.MAX_NUDGE_RAD_PER_S,
+                Constants.DeadzoneNudge.MAX_NUDGE_RAD_PER_S);
+    } else {
+        driveRotationNudgeRadPerS = 0.0;
+    }
+    return clampedAngle;
+}</code></pre>
+    <p class="src">ShooterSubsystem.java · resolveDeadzone() · comments condensed; the "bug" comment is new</p>
+    </details>
+</div>
+</details>
+<details class="dive" id="frc-vision">
+<summary><span class="tag">Perception · Sensor fusion</span><b>Rebuilding localization for our second event</b><span class="one">Two cameras, one riding on the turret, and seven checks every reading must pass before it is used.</span></summary>
+<div class="in">
+<p>At our first event the robot located itself with one camera on the turret, using that camera's built-in pose estimate. For the second event I moved localization to <b>PhotonVision on two cameras</b>: the turret camera plus a new fixed rear camera. I wrote the new system in the days between competitions, it went in on the second event's first day, and I rewrote the measurement-rejection logic during the event.</p>
+    <p>The turret camera is the hard part: it rotates, so its position relative to the robot changes every loop. The code rebuilds the robot-to-camera transform from the measured turret angle each cycle, converting the turret's clockwise-positive angle to WPILib's convention and flipping WPILib's pitch sign.</p>
+    <p>Each camera's pose estimate is fused into the drivetrain's pose estimator (a Kalman-style filter) only if it passes seven checks:</p>
+    <div class="tablewrap narrow">
+    <table>
+      <tr><th>Reject when</th><th>Threshold</th></tr>
+      <tr><td>Robot spinning fast (motion blur)</td><td>≥ 0.5 rot/s</td></tr>
+      <tr><td>Frame is stale</td><td>&gt; 0.2 s old</td></tr>
+      <tr><td>Pose is off the field</td><td>&gt; 0.5 m outside</td></tr>
+      <tr><td>Only one tag, and it's far</td><td>&gt; 4.0 m</td></tr>
+      <tr><td>Nearest tag is far</td><td>&gt; 5.5 m</td></tr>
+      <tr><td>Single-tag solution is ambiguous</td><td>ambiguity ≥ 0.20</td></tr>
+      <tr><td>Vision heading disagrees with the gyro</td><td>&gt; 15°</td></tr>
+    </table>
+    </div>
+    <p>Accepted estimates are trusted less the farther away the tags are: standard deviations scale by (1 + d²/30), with d the distance to the nearest tag, a heuristic we adopted from another team. Heading always comes from the gyro.</p>
+    <p class="result"><b>Result:</b> the PhotonVision system ran in every match of our second event.</p>
+    <details><summary>Show the code</summary>
+<pre><code class="language-java">private static Transform3d buildTurretTransform(double turretAngleDeg) {
+    // Turret is CW-positive; convert to CCW-positive (math/WPILib convention)
+    double ccwDeg = -turretAngleDeg;
+    double ccwRad = Math.toRadians(ccwDeg);
+
+    double camForward = Constants.Turret.LIMELIGHT_TURRET_FORWARD_OFFSET_M
+                      + Constants.Turret.LIMELIGHT_TURRET_RADIUS_M * Math.cos(ccwRad);
+    double camSide    = Constants.Turret.LIMELIGHT_TURRET_RADIUS_M * Math.sin(ccwRad);
+    double camUp      = Constants.Turret.LIMELIGHT_HEIGHT_M;
+
+    // WPILib Rotation3d(roll, pitch, yaw): positive pitch tilts nose DOWN,
+    // so use negative pitch for a camera that tilts upward.
+    return new Transform3d(
+        new Translation3d(camForward, camSide, camUp),
+        new Rotation3d(0.0,
+            Math.toRadians(-Constants.Turret.LIMELIGHT_PITCH_DEG),
+            Math.toRadians(ccwDeg)));
+}
+
+// Every loop, before asking the turret camera for a pose:
+turretCamEstimator.setRobotToCameraTransform(buildTurretTransform(turretAngleDeg));</code></pre>
+    <p class="src">VisionSubsystem.java · April 2026</p>
+    </details>
+</div>
+</details>
+<details class="dive" id="frc-autotrench">
+<summary><span class="tag">Autonomy · Path planning</span><b>One-button pathfinding during the match</b><span class="one">One press picks one of eight targets, plans a path on the fly, then switches the robot to shooting or passing.</span></summary>
+<div class="in">
+<p><code>AutoTrenchCommand</code> drives the robot to a set position on one button press. It reads the alliance color and the robot's position, picks one of 8 target poses by field quadrant, turns in place, generates a path there on the fly with PathPlanner, arrives moving at 2.5 m/s, and switches the robot to shooting or passing depending on which side of the field it ends up on.</p>
+    <p>It also handles a subtle red-alliance problem: the heading controller uses the raw gyro, which is zeroed facing the opposite direction on red, so the target heading gets a 180° offset while the "done turning" check uses the vision-corrected pose.</p>
+    <p class="result"><b>Result:</b> a multi-step maneuver became one button, and the end mode is chosen automatically.</p>
+    <details><summary>Show the code</summary>
+<pre><code class="language-java">private static Command buildPreRotate(CommandSwerveDrivetrain drivetrain,
+                                      Rotation2d absoluteTarget, boolean isRed) {
+    Rotation2d gyroTarget = isRed ? absoluteTarget.plus(Rotation2d.fromDegrees(180)) : absoluteTarget;
+    var request = new SwerveRequest.FieldCentricFacingAngle()
+            .withVelocityX(0).withVelocityY(0)
+            .withTargetDirection(gyroTarget);
+    request.HeadingController.setPID(7, 0, 0);
+    request.HeadingController.enableContinuousInput(-Math.PI, Math.PI);
+
+    return drivetrain.applyRequest(() -&gt; request.withTargetDirection(gyroTarget))
+            .until(() -&gt; Math.abs(drivetrain.getPose().getRotation()
+                    .minus(absoluteTarget).getDegrees()) &lt; HEADING_TOLERANCE_DEG)
+            .withTimeout(PRE_ROTATE_TIMEOUT_S);
+}
+
+// ...then, inside build():
+return Commands.sequence(
+    Commands.runOnce(() -&gt; systemManager.setMode(RobotMode.OFF)),
+    buildPreRotate(drivetrain, targetPose.getRotation(), isRed),
+    AutoBuilder.pathfindToPose(targetPose, CONSTRAINTS, endVelocity),
+    Commands.runOnce(() -&gt; systemManager.setMode(endMode)));</code></pre>
+    <p class="src">AutoTrenchCommand.java</p>
+    </details>
+</div>
+</details>
+<details class="dive" id="frc-robot">
+<summary><span class="tag">Hardware · Architecture</span><b>The robot, and how control flows</b><span class="one">Swerve drive, 311° turret, dual-motor flywheel, two cameras, 21 motor controllers and sensors.</span></summary>
+<div class="in">
+<div class="tablewrap">
+  <table>
+    <tr><th>System</th><th>Hardware</th><th>Software</th></tr>
+    <tr><td>Drivetrain</td><td>4-module swerve, 8 TalonFX, 4 CANcoders, Pigeon 2 gyro; 6.61 m/s free speed</td><td>CTRE Phoenix 6 (Tuner X generated), PathPlanner holonomic control</td></tr>
+    <tr><td>Turret</td><td>NEO + SPARK MAX, 54:1; 311° of travel</td><td>Aims while driving; dead-zone handoff to the drivetrain</td></tr>
+    <tr><td>Shooter</td><td>Dual-motor flywheel; NEO 550 hood, 0–29°</td><td>Distance → hood angle and RPM models; moving-shot corrections</td></tr>
+    <tr><td>Intake and feeder</td><td>Pivoting intake (75:1), intake wheel, 2 feeder motors, linear servo</td><td>Stall detection with automatic un-jam</td></tr>
+    <tr><td>Vision</td><td>Turret camera + fixed rear camera, each on its own coprocessor running PhotonVision</td><td>Multi-tag AprilTag pose estimation fused into the drivetrain pose estimator</td></tr>
+    <tr><td>Telemetry</td><td>Driver station, AdvantageScope</td><td>~40-value debug dashboard; all NetworkTables data logged to file</td></tr>
+  </table>
+  </div>
+
+  <h3>How control flows</h3>
+  <div class="flow">
+    <div><b>Driver picks a mode</b>Shooting, passing, tracking, unstuck, manual or off: one button each.</div>
+    <div><b>Mode manager</b>One subsystem owns the current mode and its entry actions (for example, extend the intake).</div>
+    <div><b>Shooter coordinator</b>Every loop: robot pose and velocity → turret angle, hood angle, flywheel RPM.</div>
+    <div><b>Mechanisms follow</b>Each mechanism runs a default command that tracks a setpoint, so switching modes never has to cancel and reschedule mechanism commands.</div>
+  </div>
+<h3>Also in the codebase</h3>
+  <ul class="tight">
+    <li><b>Designed the architecture:</b> 10 subsystems, 6 driver-selected modes, and a central mode manager that every mechanism follows.</li>
+    <li><b>Integrated the hardware:</b> 21 motor controllers and sensors on the robot's CAN bus (CTRE Phoenix 6 and REV), working with a 20-person team.</li>
+    <li><b>Autonomous:</b> 6 PathPlanner routines built from 7 paths, with shooting and passing triggered by markers along each path.</li>
+    <li><b>Shot-ready indicator:</b> a green / yellow / red dashboard signal for the driver, based on turret, hood and flywheel error.</li>
+    <li><b>MANUAL mode:</b> live-edit setpoints for six mechanism targets over NetworkTables, with turret, hood and flywheel clamped to safe limits. This is how we collected the shooting data.</li>
+    <li><b>Characterization:</b> ran WPILib SysId on the flywheel to get its feedforward constants instead of guessing them from motor specs.</li>
+    <li><b>Intake un-jam:</b> debounced stall detection on the intake triggers an automatic pivot "wiggle".</li>
+    <li><b>Hardware bring-up:</b> the turret wouldn't hold position at first; removing a simulation-only PID config and a ramp setting from the motor controller setup restored position control.</li>
+  </ul>
+<p class="note">Built on top of: the swerve drivetrain class and constants generated by CTRE Phoenix Tuner X (I added the PathPlanner setup), the YAMS mechanism library for the turret, hood, flywheel and intake-pivot motors, and WPILib. From mid-March I also used AI coding assistants (Claude Code) for parts of the work; I can walk through any line on this page.</p>
+</div>
+</details>
+<details class="dive" id="frc-season">
+<summary><span class="tag">Results</span><b>Season results and match videos</b><span class="one">Both events, match by match, with official video.</span></summary>
+<div class="in">
+<div class="tablewrap">
+  <table>
+    <tr><th>Event</th><th>Qualification</th><th>Playoffs</th><th>Award</th></tr>
+    <tr><td>FIRST in Michigan District, Troy · Mar 27–29, 2026</td><td>Rank 12 of 43 · 8 wins, 3 losses, 1 tie</td><td>Alliance 7 captain · out in round 2</td><td>None</td></tr>
+    <tr><td>FIRST in Michigan District, Troy #2 · Apr 2–4, 2026</td><td>Rank 9 of 40 · 8 wins, 4 losses</td><td>Alliance 6 captain · won a round-2 match 168-165 · out in round 3</td><td><b>Autonomous Award</b> (sponsored by Google.org)</td></tr>
+  </table>
+  </div>
+  <p class="note">Official 2026 record: 17 wins, 11 losses, 1 tie. The Autonomous Award is a team award for consistent, reliable robot operation without driver control; I wrote the robot's autonomous and localization code. Source: <a href="https://frc-events.firstinspires.org/2026/team/5531">FRC Events</a>.</p>
+<p>Official match videos: <a href="https://www.youtube.com/watch?v=HKtzdRByBjM">Troy Q47, a 386-220 win</a>, our highest alliance score · <a href="https://www.youtube.com/watch?v=uN0_ksYjbpI">playoff win, 168-165</a> · <a href="https://www.youtube.com/watch?v=3dBV41eu5Gc">Troy #2 Q66</a> · <a href="https://www.youtube.com/watch?v=EXW5mmaOBjo">Troy Q81</a></p>
+</div>
+</details>
+<details class="dive" id="frc-lessons">
+<summary><span class="tag">Lessons</span><b>What I'd do differently</b><span class="one">Keep the tests, get real code review, and keep the docs with the code.</span></summary>
+<div class="in">
+<ul class="tight">
+    <li><b>Keep the tests.</b> I wrote a JUnit test for the shooting model early on, then deleted it during a mid-March refactor and never replaced it. The robot shipped with no automated tests, so regressions could only be found on the robot. The dead-zone bug above is exactly what a small test would have caught.</li>
+    <li><b>Get real code review.</b> During the season I pushed straight to our development branch, and nobody reviewed the vision or aiming changes. A second programmer reading those diffs might have caught problems before they reached the robot.</li>
+    <li><b>Keep the docs in the same commit as the code.</b> Our robot guide fell behind the code; it still listed an old loop rate.</li>
+  </ul>
+</div>
+</details>
+<p class="src">The robot code lives in Team 5531's private repository; the excerpts are from my commits, trimmed for length.</p>
+</div>
+</template>
 <script src="projects.js"></script>
 <script src="app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+<script>try { hljs.highlightAll(); } catch (e) {}</script>
 </body>
 </html>

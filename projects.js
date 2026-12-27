@@ -13,7 +13,6 @@ window.PORTFOLIO = {
     {
       id: "frc-5531-2026", area: "frc", layout: "deep",
       title: "A robot that aims while it drives",
-      tile: { src: "media/frc-tile.jpg", alt: "Team 5531's robot shooting yellow foam balls into a practice goal", text: "Robot software: a turret that stays on target while the robot moves." },
       opener: { video: "media/frc-troy-practice-field.mp4", poster: "media/frc-troy-poster.jpg", caption: "Practice field at our first event. The robot fires while driving." },
       status: "Finished",
       dates: "Software Lead, Sept 2023 to May 2026",
@@ -34,15 +33,9 @@ window.PORTFOLIO = {
         { video: "media/frc-turret-holds-while-spinning.mp4", poster: "media/frc-spin-poster.jpg", tall: true, caption: "Turret test. The robot spins underneath while the turret holds its aim." },
         { diagram: "deadzone", caption: "The turret from above. When the goal falls in the dead zone, the turret holds near its limit and the drivetrain turns the robot to bring the goal back in range. It has a known bug: it always turns the same way, even when the other way is shorter." }
       ],
-      pointsTitle: "Three more problems I solved",
-      points: [
-        { title: "Shooting while driving", text: "The code predicts where the turret will be when the ball lands and aims from there. Flywheel speed and hood angle change with the robot's speed toward or away from the goal." },
-        { title: "Knowing where the robot is", text: "Between our two events I rebuilt localization around two cameras reading AprilTags. One rides on the turret, so its position is recalculated every loop. Each reading must pass seven checks before it is used." },
-        { title: "One-button driving", text: "One press picks one of eight targets, plans a path there on the fly, and switches the robot to shooting or passing when it arrives." }
-      ],
+      writeup: "frc-writeup",
       links: [
-        { text: "Read the full write-up, with code", url: "https://jranderson6364.github.io/frc-2026-portfolio/", main: true },
-        { text: "Official match results", url: "https://frc-events.firstinspires.org/2026/team/5531" }
+        { text: "Official match results", main: true, url: "https://frc-events.firstinspires.org/2026/team/5531" }
       ],
       milestones: [
         { date: "2026-04-04", text: "Won the Autonomous Award at our second event, running the rebuilt two-camera localization." },
@@ -53,7 +46,6 @@ window.PORTFOLIO = {
     {
       id: "skyrunners-tilt-pod", area: "skyrunners", layout: "deep",
       title: "A motor pod that tilts from hover to cruise",
-      tile: { src: "media/sky-direct-hover.jpg", alt: "CAD render of the tilt pod with its motor pointing up", text: "Tilt mechanism for an aircraft that takes off vertically, then flies like a plane.", contain: true },
       opener: { poses: [{ name: "Hover", src: "media/sky-direct-hover.jpg", alt: "CAD render of the tilt pod with its motor pointing up" }, { name: "Cruise", src: "media/sky-direct-cruise.jpg", alt: "The same pod with its motor tilted forward" }], caption: "CAD render, propeller hidden." },
       status: "Design in progress. Nothing built, tested or flown yet",
       dates: "Tilt mechanism, Dec 2026 to now",
@@ -89,7 +81,6 @@ window.PORTFOLIO = {
     {
       id: "dronehacks-2026", area: "dronehacks", layout: "deep",
       title: "A flight course for drones without GPS",
-      tile: { diagram: "course", text: "Designed the indoor course for a 48-hour autonomous drone hackathon." },
       opener: { diagram: "course", play: "Fly the course", caption: "Drawn from the layout published to teams. Small changes were made at the event." },
       status: "Planning the next event",
       dates: "Event organizer and flight operations staff, Sept 2026 to present",
@@ -186,7 +177,7 @@ window.PORTFOLIO = {
       title: "Anchor",
       status: "In use, still building",
       problem: "Tap an NFC tag and my iPhone and PC both go into focus mode. Works on my own devices.",
-      milestones: [{ date: "2026-12-05", text: "The phone now follows the PC's focus schedule." }]
+      milestones: [{ date: "2026-12-05", text: "The phone now follows the PC's focus schedule." }, { date: "2026-12-25", text: "Alerts from my PC now buzz my iPhone through the app." }, { date: "2026-12-27", text: "The app now shows new events found by my daily catch-up." }]
     },
     {
       id: "aiphoto", area: "projects", layout: "row",

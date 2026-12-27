@@ -12,8 +12,8 @@
     return n;
   }
   const date = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const list = items => el("ul.plain", null, items.map(t => el("li", null, t)));
-  const links = ls => ls && ls.length ? el("ul.links", null, ls.map(l => el("li", null, el(l.main ? "a.main" : "a", { href: l.url }, l.text)))) : null;
+  const list = items => el("ul.tight", null, items.map(t => el("li", null, t)));
+  const links = ls => ls && ls.length ? el("ul.cta", null, ls.map(l => el("li", null, el(l.main ? "a.primary" : "a", { href: l.url }, l.text)))) : null;
 
   const drawing = id => byId(id).content.firstElementChild.cloneNode(true);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -62,10 +62,6 @@
     return el("figure.show", null, svg, el("figcaption", null, el("span.switch", null, button), o.caption));
   }
 
-  const opener = (a, e) => el("div.opener", null, el("div.wrap", null,
-    el("div.say", null, el("h2", null, a.name), el("p.line", null, a.line), el("h3.title", null, e.title), el("p.meta", null, e.dates), el("p.status", null, e.status)),
-    show(e.opener)));
-
   function figure(m) {
     if (m.diagram) return el("figure.drawn", null, drawing(m.diagram), el("figcaption", null, m.caption));
     const cls = "figure" + (m.tall ? ".tall" : "") + (m.wide ? ".wide" : "");
@@ -79,55 +75,51 @@
   function log(e) {
     if (!e.milestones?.length) return null;
     const rows = [...e.milestones].sort((a, b) => b.date.localeCompare(a.date));
-    return el("div.log", null, el("h4", null, "Milestones"), el("ul", null,
-      e.next && el("li", null, el("span", null, "Next"), el("span", null, e.next)),
-      rows.map(m => el("li", null, el("time", { datetime: m.date }, date(m.date)), el("span", null, m.text)))));
+    return [el("h4", null, "Milestones"), el("ul.log", null,
+      e.next && el("li", null, el("span", null, "next"), el("span", null, e.next)),
+      rows.map(m => el("li", null, el("time", { datetime: m.date }, date(m.date)), el("span", null, m.text))))];
   }
 
-  function deep(e) {
-    return el("article.deep", { id: e.id },
-      el("div.two", null,
-        el("div", null, el("h4", null, "The problem"), el("p", null, e.problem)),
-        el("div", null, el("h4", null, "What I did"), list(e.role), e.roleNote && el("p.note", null, e.roleNote))),
-      e.facts?.length ? el("dl.facts", null, e.facts.map(f => el("div", null, el("dt", null, f.value), el("dd", null, f.label)))) : null,
-      el("div.media", null, e.media.map(figure)),
-      e.points?.length ? el("div.points", null, el("h4", null, e.pointsTitle),
-        el("div.grid", null, e.points.map(p => el("div", null, el("h5", null, p.title), el("p", null, p.text))))) : null,
-      log(e), links(e.links));
-  }
+  const deep = e => el("article.deep", { id: e.id },
+    el("span.tag", null, e.dates), el("h3", null, e.title), el("p.status", null, e.status),
+    show(e.opener),
+    el("h4", null, "The problem"), el("p", null, e.problem),
+    el("h4", null, "What I did"), list(e.role), e.roleNote && el("p.note", null, e.roleNote),
+    e.facts?.length ? el("dl.boxes", null, e.facts.map(f => el("div", null, el("dt", null, f.value), el("dd", null, f.label)))) : null,
+    el("div.media", null, e.media.map(figure)),
+    e.points?.length ? [el("h4", null, e.pointsTitle),
+      el("div.boxes", null, e.points.map(p => el("div", null, el("b", null, p.title), p.text)))] : null,
+    e.writeup && drawing(e.writeup),
+    log(e), links(e.links));
 
   const card = e => el("article.card", { id: e.id },
     e.media.map(figure),
-    el("div.in", null, el("h3", null, e.title), el("p.status", null, e.status),
-      el("p", null, e.problem), el("p", null, e.did), el("p", null, e.result),
-      el("p.small", null, `${e.tools}. ${e.dates}.`), links(e.links)));
+    el("h3", null, e.title), el("p.status", null, e.status),
+    el("p", null, e.problem), el("p", null, e.did), el("p", null, e.result),
+    el("p.small", null, `${e.tools}. ${e.dates}.`), links(e.links));
 
   const row = e => {
     const last = [...e.milestones].sort((a, b) => b.date.localeCompare(a.date))[0];
-    return el("article.row", { id: e.id }, el("h4", null, e.title),
+    return el("article.row", { id: e.id }, el("b", null, e.title),
       el("div", null, el("p", null, e.problem), last && el("p.small", null, `${date(last.date)}: ${last.text}`)),
       el("p.small", null, e.status));
   };
 
-  for (const a of areas) {
+  areas.forEach((a, i) => {
     const mine = entries.filter(e => e.area === a.id);
     const pick = l => mine.filter(e => e.layout === l);
-    byId("nav").append(el("a", { href: "#" + a.id, "data-area": a.id }, a.name));
-    const lead = mine.find(e => e.tile);
-    if (lead) byId("tiles").append(el("a.tile", { href: "#" + a.id, "data-area": a.id },
-      lead.tile.diagram ? drawing(lead.tile.diagram) : el(lead.tile.contain ? "img.contain" : "img", { src: lead.tile.src, alt: lead.tile.alt }),
-      el("div", null, el("h2", null, a.name), el("p", null, lead.tile.text))));
+    byId("nav").append(el("a", { href: "#" + a.id, "data-area": a.id }, a.name.toLowerCase()));
     byId("main").append(el("section", { id: a.id, "data-area": a.id, "aria-label": a.name },
-      lead ? opener(a, lead) : el("div.opener.plain", null, el("div.wrap", null, el("div.say", null, el("h2", null, a.name), el("p.line", null, a.line)))),
-      el("div.body.wrap", null, pick("deep").map(deep),
-        pick("card").length ? el("div.cards", null, pick("card").map(card)) : null,
-        pick("row").length ? el("div.rows", null, el("h3", null, "Still in progress"), el("p", null, "Built with AI coding agents, working from my specs."), pick("row").map(row)) : null)));
-  }
+      el("h2", null, el("span.n", null, String(i + 1).padStart(2, "0")), a.name), el("p.sub", null, a.line),
+      pick("deep").map(deep),
+      pick("card").length ? el("div.cards", null, pick("card").map(card)) : null,
+      pick("row").length ? [el("h3", null, "Still in progress"), el("p.sub", null, "Built with AI coding agents, working from my specs."), el("div.rows", null, pick("row").map(row))] : null));
+  });
 
   const newest = entries.flatMap(e => e.milestones || []).map(m => m.date).sort().pop();
   byId("updated").textContent = "Latest milestone: " + date(newest);
 
-  const tabs = new Map([...document.querySelectorAll("nav a")].map(t => [t.dataset.area, t]));
+  const tabs = new Map([...document.querySelectorAll("nav a[data-area]")].map(t => [t.dataset.area, t]));
   const watch = new IntersectionObserver(seen => seen.forEach(s => {
     const t = tabs.get(s.target.id);
     if (s.isIntersecting) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current");
