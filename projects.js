@@ -64,20 +64,16 @@ window.PORTFOLIO = {
         "Took it to detailed CAD, a load analysis, and a mount that lets the pod come off the wing."
       ],
       roleNote: "The team has not adopted this design; the aircraft's layout and motor are still open.",
-      facts: [
-        { value: "-8° to +90°", label: "tilt range, with hard stops just past each end (CAD)" },
-        { value: "288 g", label: "per pod, down from 382 g for the geared version (calculated)" },
-        { value: "34 cm²", label: "front area in cruise, down from 99 cm² for my first version (calculated)" }
-      ],
+      facts: [],
       media: [
         { src: "media/sky-direct-exploded.jpg", alt: "Exploded view of the tilt pod with labelled parts", caption: "Exploded view: the servo turns the motor directly through a hub." },
-        { src: "media/sky-direct-stress.jpg", alt: "Stress map of the pod's frame and tilting arms", caption: "Simulated stress, worst of 48 flight load cases at every point, at 1.5x load." },
+        { src: "media/sky-direct-stress.jpg", alt: "Stress map of the pod's frame and tilting arms", caption: "Simulated stress across the flight loads. Blue is low, red is the limit." },
         { src: "media/sky-on-wing.jpg", wide: true, alt: "Earlier geared tilt pod on its boom under a section of wing", caption: "The earlier geared pod on its removable wing mount. The wing is a stand-in shape." }
       ],
-      pointsTitle: "What the numbers say so far",
+      pointsTitle: "Where the design stands",
       points: [
-        { title: "Holds on paper", text: "The metal plates have 3.8x margin before they bend, on top of a 1.5x load factor. The 3D-printed boom socket has 1.6x." },
-        { title: "Tight", text: "By its maker's figures, the servo has 1.8x the peak torque it needs if the aircraft's roll rate and motor speed are limited. For holding against a steady wind it has only 1.17x, so the servo gets tested first, on its own." },
+        { title: "Holds on paper", text: "In the load analysis, the metal plates and the 3D-printed boom socket stay below their limits." },
+        { title: "Tight", text: "The servo has the least room to spare, most of all when holding against a steady wind, so it gets tested first, on its own." },
         { title: "Not proven", text: "The glued wing mounts fall short in a calculated hard landing, a servo stalled against a hard stop would overload a hinge bearing, and vibration near hover speed is an open risk. Bench tests decide before any flight." }
       ],
       links: [],

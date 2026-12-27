@@ -89,7 +89,7 @@
       el("div.two", null,
         el("div", null, el("h4", null, "The problem"), el("p", null, e.problem)),
         el("div", null, el("h4", null, "What I did"), list(e.role), e.roleNote && el("p.note", null, e.roleNote))),
-      el("dl.facts", null, e.facts.map(f => el("div", null, el("dt", null, f.value), el("dd", null, f.label)))),
+      e.facts?.length ? el("dl.facts", null, e.facts.map(f => el("div", null, el("dt", null, f.value), el("dd", null, f.label)))) : null,
       el("div.media", null, e.media.map(figure)),
       e.points?.length ? el("div.points", null, el("h4", null, e.pointsTitle),
         el("div.grid", null, e.points.map(p => el("div", null, el("h5", null, p.title), el("p", null, p.text))))) : null,

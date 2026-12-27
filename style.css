@@ -98,6 +98,7 @@ ul.plain { margin: 0; padding-left: 19px; } ul.plain li + li { margin-top: 8px; 
 .two p, ul.plain { max-width: 40em; }
 .note { margin-top: 16px; font-size: 15.5px; color: var(--muted); }
 .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 40px; margin: 52px 0; }
+.two + .media { margin-top: 52px; }
 .facts > div { display: flex; flex-direction: column; border-top: 3px solid var(--area); padding-top: 14px; }
 .facts dt { font-size: clamp(25px, 2.7vw, 36px); font-weight: 600; line-height: 1.1; letter-spacing: -.015em; }
 .facts dd { margin: 7px 0 0; font-size: 15.5px; color: var(--muted); max-width: 24em; }
