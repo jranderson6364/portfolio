@@ -53,7 +53,7 @@ window.PORTFOLIO = {
       role: [
         "The tilt mechanism is my part of the aircraft, shared with two teammates. This pod is my proposal for it.",
         "Compared seven ways to drive the tilt, then designed a geared version. When the propeller got smaller, I redesigned it so one servo turns the motor directly, with no gears.",
-        "Took it to detailed CAD, a load analysis, and a mount that lets the pod come off the wing."
+        "Used AI tools to take it to detailed CAD, a load analysis, and a mount that lets the pod come off the wing."
       ],
       roleNote: "The team has not adopted this design; the aircraft's layout and motor are still open.",
       facts: [],
